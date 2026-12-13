@@ -16,7 +16,7 @@ class PTA(object):
         """
     def __init__(self,
                  name=None,
-                 psrlist=[],
+                 psrlist=None,
                  *args,
                  **kwargs):
         """
@@ -24,7 +24,10 @@ class PTA(object):
         """
 
         self.name = name
-        self.psrlist = psrlist
+        if psrlist is None:
+            self.psrlist = []
+        else:
+            self.psrlist = psrlist
 
     def get_single_pulsar(self, psr_name):
         """return pulsar.Pulsar object whose name matches 'psr_name'
