@@ -1225,6 +1225,7 @@ class OptimizeTime(object):
                                     init_trustconstrpen=1e3,
                                     trustconstr_gtol=1e-8,
                                     trustcontrs_xtol=1e-8,
+                                    eps_kkt_tol=1e-6,
                                     verbose=False,
                                     vverbose=False,
                                     optimizer="trust-constr",
@@ -1307,14 +1308,16 @@ class OptimizeTime(object):
                         return_history=False)
             f_opts.append(f_opt)
             t_opts.append(t_opt)
-            eps_kkt, kkt_info = kkt_residual_box_eq(debug["gradF"], t_opt,
-                                                    self.t_int_min,
-                                                    self.t_int_max,
-                                                    self.t_int_maxtot,
-                                                    scale=True, tol=1e-4)
-            if (eps_kkt > 1e-3) and verbose:
-                print("eps_kkt > 1e-3 for iter {}. "
-                      "Inspect convergence.".format(i))
+            scaled_gradF = -debug["gradF"] / debug["obj_scale"]
+            budget_lagmult = debug["raw_result"].v[0][0]
+            bounds_lagmult = debug["raw_result"].v[1]
+            eps_kkt = kkt_lagrangian_residual(t_opt, scaled_gradF,
+                                              self.t_int_maxtot,
+                                              budget_lagmult,
+                                              bounds_lagmult)
+            if (eps_kkt > eps_kkt_tol) and verbose:
+                print("eps_kkt ({}) > {} for iter {}. "
+                      "Inspect convergence.".format(eps_kkt, eps_kkt_tol, i))
         return np.array(t_opts), np.array(f_opts), np.array(t0s_proj)
 
     def random_timeswap_perturbation(self, t_opt, nswaps=100,
