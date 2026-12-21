@@ -1293,7 +1293,7 @@ class OptimizeTime(object):
                         gtol=trustconstr_gtol,
                         xtol=trustcontrs_xtol,
                         verbose=vverbose,
-                        return_history=True)
+                        return_history=False)
                 if noisemodel.lower() == "wnrn":
                     t_opt, f_opt, debug = self.maximize_snr_trust_constr(
                         noisemodel="wnrn",
@@ -1304,7 +1304,7 @@ class OptimizeTime(object):
                         gtol=trustconstr_gtol,
                         xtol=trustcontrs_xtol,
                         verbose=vverbose,
-                        return_history=True)
+                        return_history=False)
             f_opts.append(f_opt)
             t_opts.append(t_opt)
             eps_kkt, kkt_info = kkt_residual_box_eq(debug["gradF"], t_opt,
